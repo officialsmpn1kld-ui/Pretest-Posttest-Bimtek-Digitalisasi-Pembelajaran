@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bimtek Digitalisasi Pembelajaran — Pre-Test & Post-Test</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e3a8a',
+              900: '#0f172a',
+              950: '#090d16',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-navy-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-amber-500 flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-amber-400">Evaluasi Kompetensi Guru</span>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Bimtek Digitalisasi Pembelajaran</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-slate-800/90 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Waktu Maksimal: 20 Menit
+        </span>
+        <button id="btnBackHome" onclick="navigateTo('dashboard')" class="hidden text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg transition shadow-sm">
+          Beranda
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <section id="viewDashboard" class="space-y-6">
+
+      <!-- Welcome Banner -->
+      <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-blue-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl space-y-2">
+          <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/15 px-3 py-1 rounded-full text-xs font-medium text-amber-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Akses Terbuka • Tanpa Kuncian Jadwal
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Asesmen Awal & Akhir Bimtek</h2>
+          <p class="text-sm sm:text-base text-blue-100 leading-relaxed">
+            Lengkapi identitas peserta terlebih dahulu, kemudian kerjakan <strong>Pre-Test</strong> (15 soal PG) sebelum sesi materi dan <strong>Post-Test</strong> (15 soal PG) setelah sesi selesai menggunakan token akses masing-masing.
+          </p>
+        </div>
+        <!-- Decorative Circle -->
+        <div class="hidden sm:block absolute -right-12 -bottom-16 w-64 h-64 rounded-full bg-blue-500/20 blur-2xl pointer-events-none"></div>
+      </div>
+
+      <!-- Step 1: Participant Identity Form -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Langkah 1</span>
+            <h3 class="text-lg font-bold text-slate-900">Identitas Peserta Bimtek</h3>
+          </div>
+          <span id="profileSavedBadge" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-auto">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+            Data Tersimpan Otomatis
+          </span>
+        </div>
+
+        <form id="identityForm" class="grid grid-cols-1 md:grid-cols-3 gap-4" onsubmit="handleSaveIdentity(event)">
+          <div>
+            <label for="inputNama" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap & Gelar <span class="text-rose-500">*</span></label>
+            <input type="text" id="inputNama" placeholder="Contoh: Budi Santoso, S.Pd." required
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition" />
+          </div>
+          <div>
+            <label for="inputSekolah" class="block text-xs font-semibold text-slate-700 mb-1.5">Asal Sekolah / Instansi <span class="text-rose-500">*</span></label>
+            <input type="text" id="inputSekolah" placeholder="Contoh: SMP Negeri 1 Jati Agung" required
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition" />
+          </div>
+          <div>
+            <label for="inputMapel" class="block text-xs font-semibold text-slate-700 mb-1.5">Guru Mata Pelajaran <span class="text-rose-500">*</span></label>
+            <input type="text" id="inputMapel" placeholder="Contoh: Informatika / IPA / Guru Kelas" required
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition" />
+          </div>
+          <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2">
+            <p class="text-xs text-slate-500">Data identitas digunakan bersama untuk Pre-Test, Post-Test, dan rekap hasil.</p>
+            <button type="submit" class="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+              Simpan Identitas
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step 2: Select Test Mode (Pre-Test & Post-Test) -->
+      <div class="space-y-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Langkah 2</span>
+          <h3 class="text-lg font-bold text-slate-900">Pilih Sesi Tes (15 Soal Pilihan Ganda)</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Pre-Test Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between hover:border-blue-400 transition">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                  SESI AWAL • PRE-TEST
+                </span>
+                <span id="statusPreBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                  Belum Dikerjakan
+                </span>
+              </div>
+              <h4 class="text-xl font-bold text-slate-900">Pre-Test Digitalisasi Pembelajaran</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Mengukur pemahaman awal peserta terkait ekosistem pembelajaran digital, LMS, asesmen interaktif, dan pemanfaatan AI edukasi.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1 text-xs text-slate-500">
+                <span class="bg-slate-100 px-2.5 py-1 rounded-md font-medium">15 Soal PG</span>
+                <span class="bg-slate-100 px-2.5 py-1 rounded-md font-medium">Maks. 20 Menit</span>
+                <span class="bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-md font-medium">Wajib Password</span>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+              <div id="preScoreMini" class="text-xs text-slate-500">Skor: <strong class="text-slate-800">-</strong></div>
+              <button onclick="openPasswordModal('pre')" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                <span id="btnPreLabel">Mulai Pre-Test</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Post-Test Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between hover:border-amber-400 transition">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                  SESI AKHIR • POST-TEST
+                </span>
+                <span id="statusPostBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                  Belum Dikerjakan
+                </span>
+              </div>
+              <h4 class="text-xl font-bold text-slate-900">Post-Test Digitalisasi Pembelajaran</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Mengukur peningkatan kompetensi setelah mengikuti materi Bimtek dengan instrumen soal yang terstandar dengan Pre-Test.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1 text-xs text-slate-500">
+                <span class="bg-slate-100 px-2.5 py-1 rounded-md font-medium">15 Soal PG</span>
+                <span class="bg-slate-100 px-2.5 py-1 rounded-md font-medium">Maks. 20 Menit</span>
+                <span class="bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-md font-medium">Wajib Password</span>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+              <div id="postScoreMini" class="text-xs text-slate-500">Skor: <strong class="text-slate-800">-</strong></div>
+              <button onclick="openPasswordModal('post')" class="inline-flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                <span id="btnPostLabel">Mulai Post-Test</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Score Comparison & Export Panel (Shown when at least 1 test is completed) -->
+      <div id="dashboardResultSection" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Rekapitulasi & Analisis</span>
+            <h3 class="text-lg font-bold text-slate-900">Perbandingan Skor Pre-Test vs Post-Test</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="viewReviewFromDashboard()" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3.5 py-2 rounded-xl transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+              Lihat Pembahasan Jawaban
+            </button>
+          </div>
+        </div>
+
+        <!-- Score Cards Comparison -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-100">
+            <div class="text-xs font-semibold text-blue-700 uppercase">Skor Pre-Test</div>
+            <div id="compPreScore" class="text-3xl font-extrabold text-navy-900 mt-1">-</div>
+            <div id="compPreDetail" class="text-xs text-slate-500 mt-1">Belum dikerjakan</div>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100">
+            <div class="text-xs font-semibold text-amber-800 uppercase">Skor Post-Test</div>
+            <div id="compPostScore" class="text-3xl font-extrabold text-navy-900 mt-1">-</div>
+            <div id="compPostDetail" class="text-xs text-slate-500 mt-1">Belum dikerjakan</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900 text-white">
+            <div class="text-xs font-semibold text-amber-400 uppercase">Selisih / Peningkatan</div>
+            <div id="compDeltaScore" class="text-3xl font-extrabold mt-1">-</div>
+            <div id="compDeltaDetail" class="text-xs text-slate-300 mt-1">Selesaikan kedua tes untuk melihat gain</div>
+          </div>
+        </div>
+
+        <!-- Visual Progress Bars -->
+        <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-700">Capaian Pre-Test</span>
+              <span id="barPreText" class="text-blue-700">0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+              <div id="barPreFill" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-700">Capaian Post-Test</span>
+              <span id="barPostText" class="text-amber-700">0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+              <div id="barPostFill" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export & Reset Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="copyResultToClipboard()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg>
+              Salin Hasil (Teks / WA)
+            </button>
+            <button onclick="downloadCSV()" class="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+              Unduh CSV / Excel
+            </button>
+          </div>
+
+          <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-xl transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+            Reset Data Peserta
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUIZ ENGINE ==================== -->
+    <section id="viewQuiz" class="hidden space-y-5">
+      <!-- Quiz Top Info Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="quizModeBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-100 text-blue-800">PRE-TEST</span>
+            <span class="text-xs text-slate-500">• Estimasi Waktu Maksimal: <strong>20 Menit</strong> (Tanpa Auto-Lock)</span>
+          </div>
+          <h2 id="quizParticipantInfo" class="text-sm sm:text-base font-bold text-slate-900 mt-1">Peserta: -</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div class="text-[11px] uppercase font-semibold text-slate-400">Terjawab</div>
+            <div id="quizProgressCount" class="text-sm font-extrabold text-navy-800">0 / 15 Soal</div>
+          </div>
+          <button onclick="openSubmitModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm">
+            Selesai & Kirim
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Question Display Area -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 flex flex-col justify-between min-h-[380px]">
+          <div>
+            <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+              <span id="questionNumberLabel" class="text-xs font-bold uppercase tracking-wider text-blue-600">Soal Nomor 1 dari 15</span>
+              <span id="questionTopicLabel" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">Topik</span>
+            </div>
+
+            <p id="questionText" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-6">
+              Memuat soal...
+            </p>
+
+            <!-- Options List -->
+            <div id="optionsContainer" class="space-y-3"></div>
+          </div>
+
+          <!-- Previous / Next Controls -->
+          <div class="flex items-center justify-between gap-3 pt-6 mt-6 border-t border-slate-100">
+            <button id="btnPrevQuestion" onclick="prevQuestion()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              Sebelumnya
+            </button>
+
+            <button id="btnNextQuestion" onclick="nextQuestion()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-navy-800 hover:bg-navy-900 text-white transition shadow-sm">
+              Selanjutnya
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Navigation Grid Sidebar -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Navigasi Nomor Soal</h3>
+            <span class="text-xs text-slate-500">Klik nomor</span>
+          </div>
+
+          <div id="questionGrid" class="grid grid-cols-5 gap-2"></div>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-slate-600">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-blue-600 inline-block"></span> Terjawab
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Belum
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded ring-2 ring-amber-500 bg-white inline-block"></span> Aktif
+            </div>
+          </div>
+
+          <button onclick="openSubmitModal()" class="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-3 rounded-xl transition shadow-sm">
+            Kumpulkan Jawaban
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS & REVIEW ==================== -->
+    <section id="viewResults" class="hidden space-y-6">
+      <!-- Top Result Summary Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <span id="resultBannerTag" class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
+              Hasil Evaluasi Selesai
+            </span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Laporan Hasil & Pembahasan</h2>
+            <p id="resultParticipantMeta" class="text-sm text-slate-600 mt-1">-</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="navigateTo('dashboard')" class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+              ← Kembali ke Beranda
+            </button>
+          </div>
+        </div>
+
+        <!-- Comparison Grid inside Result View -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-blue-50 border border-blue-200">
+            <div class="text-xs font-bold text-blue-700 uppercase">Skor Pre-Test</div>
+            <div id="resPreScore" class="text-4xl font-extrabold text-navy-900 mt-1">-</div>
+            <div id="resPreCorrect" class="text-xs text-slate-600 mt-1">Belum dikerjakan</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200">
+            <div class="text-xs font-bold text-amber-800 uppercase">Skor Post-Test</div>
+            <div id="resPostScore" class="text-4xl font-extrabold text-navy-900 mt-1">-</div>
+            <div id="resPostCorrect" class="text-xs text-slate-600 mt-1">Belum dikerjakan</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-navy-900 text-white">
+            <div class="text-xs font-bold text-amber-400 uppercase">Peningkatan (Gain)</div>
+            <div id="resDeltaScore" class="text-4xl font-extrabold mt-1">-</div>
+            <div id="resDeltaNote" class="text-xs text-slate-300 mt-1">Perbandingan Pre vs Post</div>
+          </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button onclick="copyResultToClipboard()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg>
+            Salin Hasil (Teks / WhatsApp)
+          </button>
+          <button onclick="downloadCSV()" class="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            Unduh Rekap CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Answer Review & Pedagogical Explanations -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Kunci Jawaban & Pembahasan</h3>
+            <p class="text-xs text-slate-500">Menampilkan perbandingan jawaban pilihan Anda dengan kunci jawaban beserta penjelasannya.</p>
+          </div>
+          <!-- Switch between Pre-Test and Post-Test answers if both exist -->
+          <div id="reviewModeSwitcher" class="inline-flex bg-slate-100 p-1 rounded-xl self-start">
+            <button id="tabReviewPre" onclick="switchReviewTab('pre')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Jawaban Pre-Test</button>
+            <button id="tabReviewPost" onclick="switchReviewTab('post')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Jawaban Post-Test</button>
+          </div>
+        </div>
+
+        <div id="reviewListContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Bimtek Digitalisasi Pembelajaran • Instrumen Evaluasi Peserta</span>
+      <span>15 Soal Pilihan Ganda • Akses Terbuka Berbasis Token</span>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: PASSWORD ACCESS ==================== -->
+  <div id="passwordModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-fade-in">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="modalTestBadge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 mb-1">PRE-TEST</span>
+          <h3 id="modalTestTitle" class="text-lg font-bold text-slate-900">Masukkan Password Akses</h3>
+        </div>
+        <button onclick="closePasswordModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600">
+        Silakan masukkan token/password dari fasilitator Bimtek untuk membuka lembar soal.
+      </p>
+
+      <form onsubmit="verifyPasswordAndStart(event)" class="space-y-4">
+        <div>
+          <label for="inputPassword" class="block text-xs font-semibold text-slate-700 mb-1.5">Password Sesi</label>
+          <div class="relative">
+            <input type="password" id="inputPassword" placeholder="Ketik password di sini..." required autocomplete="off"
+              class="w-full px-3.5 py-2.5 pr-10 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white" />
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" title="Tampilkan/Sembunyikan">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+            </button>
+          </div>
+          <p id="passwordErrorMsg" class="hidden text-xs font-medium text-rose-600 mt-1.5">Password salah. Perhatikan huruf besar dan kecil.</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closePasswordModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition shadow-sm">
+            Buka Soal Sekarang
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: SUBMIT CONFIRMATION ==================== -->
+  <div id="submitModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="text-lg font-bold text-slate-900">Konfirmasi Pengumpulan Jawaban</h3>
+      <p id="submitModalText" class="text-sm text-slate-600 leading-relaxed">
+        Apakah Anda yakin ingin mengakhiri sesi ini dan melihat hasil skor?
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeSubmitModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          Periksa Lagi
+        </button>
+        <button onclick="confirmSubmitQuiz()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm">
+          Ya, Kumpulkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: RESET DATA CONFIRMATION ==================== -->
+  <div id="resetModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="text-lg font-bold text-slate-900">Reset Data Peserta?</h3>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        Semua identitas peserta serta skor Pre-Test dan Post-Test di perangkat ini akan dihapus. Pastikan Anda sudah menyalin atau mengunduh hasil sebelumnya.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          Batal
+        </button>
+        <button onclick="confirmResetAllData()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition shadow-sm">
+          Ya, Hapus Semua
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * KONFIGURASI PASSWORD & BANK SOAL (MUDAH DIEDIT FASILITATOR)
+     * - Password Pre-Test  : Digital1
+     * - Password Post-Test : Digital3
+     * - Jumlah Soal        : 15 Pilihan Ganda (Sama untuk Pre-Test & Post-Test)
+     * =========================================================================
+     */
+    const ACCESS_PASSWORDS = {
+      pre: 'Digital1',
+      post: 'Digital3',
+    };
+
+    const QUESTIONS = [
+      {
+        id: 1,
+        topic: 'Konsep Digitalisasi Pembelajaran',
+        question: 'Tujuan utama penerapan digitalisasi pembelajaran di satuan pendidikan dalam kerangka transformasi pendidikan adalah...',
+        options: [
+          'Menggantikan sepenuhnya peran guru di kelas dengan perangkat lunak otomatis',
+          'Meningkatkan kualitas interaksi, aksesibilitas, personalisasi, dan efektivitas proses belajar mengajar',
+          'Mewajibkan seluruh tugas siswa dikerjakan menggunakan gawai mahal setiap saat',
+          'Mengurangi beban administrasi sekolah tanpa perlu memperhatikan capaian belajar murid',
+        ],
+        correctIndex: 1,
+        explanation: 'Digitalisasi pembelajaran menempatkan teknologi sebagai alat bantu (enabler) untuk memperkaya interaksi, memperluas akses sumber belajar, serta mendukung pembelajaran yang berpusat pada murid—bukan menggantikan peran pedagogis guru.',
+      },
+      {
+        id: 2,
+        topic: 'Model Integrasi Teknologi (SAMR)',
+        question: 'Dalam kerangka kerja SAMR (Substitution, Augmentation, Modification, Redefinition), seorang guru yang meminta siswa berkolaborasi menyusun buku digital interaktif bersama siswa dari sekolah lain di luar daerah berada pada tahap...',
+        options: [
+          'Substitution (Substitusi)',
+          'Augmentation (Augmentasi)',
+          'Modification (Modifikasi)',
+          'Redefinition (Redefinisi)',
+        ],
+        correctIndex: 3,
+        explanation: 'Redefinition terjadi ketika teknologi memungkinkan terciptanya aktivitas belajar baru yang sebelumnya mustahil dilakukan tanpa teknologi, seperti kolaborasi lintas wilayah secara real-time dalam menghasilkan karya digital.',
+      },
+      {
+        id: 3,
+        topic: 'Learning Management System (LMS)',
+        question: 'Manfaat strategis penggunaan Learning Management System (LMS) seperti Google Classroom atau Moodle dalam pengelolaan kelas adalah...',
+        options: [
+          'Menyimpan materi, mendistribusikan tugas, memberi umpan balik terstruktur, serta memantau progres belajar siswa secara terpusat',
+          'Membatasi komunikasi antara guru dan siswa hanya pada jam pelajaran tatap muka saja',
+          'Menghapus kebutuhan penyusunan RPP atau Modul Ajar oleh pendidik',
+          'Membuat semua siswa memperoleh nilai yang sama secara otomatis',
+        ],
+        correctIndex: 0,
+        explanation: 'LMS berfungsi sebagai pusat ekosistem kelas digital yang mengintegrasikan distribusi bahan ajar, pengumpulan tugas, rubrik penilaian, dan rekam jejak perkembangan belajar siswa.',
+      },
+      {
+        id: 4,
+        topic: 'Kerangka TPACK',
+        question: 'Kerangka TPACK (Technological Pedagogical Content Knowledge) menekankan bahwa guru yang efektif di era digital perlu memadukan tiga komponen utama, yaitu...',
+        options: [
+          'Penguasaan materi ajar (Content), strategi mengajar (Pedagogy), dan pemanfaatan teknologi yang tepat guna (Technology)',
+          'Kecepatan mengetik, desain grafis tingkat lanjut, dan pemrograman web',
+          'Pengadaan perangkat keras, jaringan internet, dan anggaran sekolah',
+          'Media sosial, gim daring, dan aplikasi penyunting video',
+        ],
+        correctIndex: 0,
+        explanation: 'TPACK menegaskan bahwa teknologi (T) harus selaras dengan metode pedagogis (P) dan karakteristik materi pelajaran (C) agar pembelajaran bermakna.',
+      },
+      {
+        id: 5,
+        topic: 'Asesmen Digital Formatif',
+        question: 'Keunggulan utama pemanfaatan platform kuis interaktif digital (seperti Quizizz, Kahoot, atau Google Forms mode kuis) dalam asesmen formatif adalah...',
+        options: [
+          'Menghilangkan kebutuhan analisis hasil belajar oleh guru',
+          'Memberikan umpan balik instan (real-time feedback) sehingga guru dapat segera memetakan miskonsepsi siswa',
+          'Menjamin siswa tidak mungkin membuka sumber lain saat ujian berlangsung',
+          'Menggantikan seluruh bentuk asesmen praktik dan portofolio siswa',
+        ],
+        correctIndex: 1,
+        explanation: 'Asesmen formatif bertujuan memantau proses belajar. Platform digital menyajikan analisis butir soal dan respons cepat sehingga guru dapat langsung melakukan tindak lanjut/remedial.',
+      },
+      {
+        id: 6,
+        topic: 'Kecerdasan Artifisial (AI) dalam Pendidikan',
+        question: 'Praktik pemanfaatan Kecerdasan Artifisial (AI) generatif yang paling etis dan produktif bagi guru dalam menyiapkan pembelajaran adalah...',
+        options: [
+          'Menyalin mentah-mentah seluruh hasil AI sebagai bahan ajar tanpa validasi akurasi konten',
+          'Menggunakan AI sebagai mitra brainstorming ide pemantik, variasi studi kasus, dan rubrik penilaian lalu menelaahnya kembali sesuai konteks kelas',
+          'Meminta AI memberikan nilai akhir rapor siswa tanpa memeriksa pekerjaan siswa',
+          'Melarang seluruh diskusi tentang AI agar siswa tidak mengenal teknologi baru',
+        ],
+        correctIndex: 1,
+        explanation: 'AI berperan sebagai asisten co-pilot bagi guru. Verifikasi manusia (human-in-the-loop) wajib dilakukan untuk memastikan akurasi ilmiah, kesesuaian kurikulum, dan konteks karakter siswa.',
+      },
+      {
+        id: 7,
+        topic: 'Etika Akademik & AI bagi Siswa',
+        question: 'Untuk mencegah plagiarisme akibat penggunaan AI generatif oleh siswa dalam tugas menulis, langkah pedagogis terbaik yang dapat dilakukan guru adalah...',
+        options: [
+          'Menghapus seluruh tugas berbasis proyek dan kembali ke metode dikte',
+          'Merancang tugas yang menuntut refleksi pengalaman personal, analisis konteks lokal, serta presentasi lisan/proses draf bertahap',
+          'Menghukum semua siswa yang menggunakan komputer di rumah',
+          'Memberikan soal hafalan definisi semata',
+        ],
+        correctIndex: 1,
+        explanation: 'Tugas kontekstual yang melibatkan pengalaman nyata, analisis sumber lokal, serta penilaian proses (draf dan diskusi) mendorong orisinalitas berpikir siswa.',
+      },
+      {
+        id: 8,
+        topic: 'Media Pembelajaran Interaktif',
+        question: 'Prinsip desain multimedia pembelajaran menurut Richard Mayer yang perlu diperhatikan guru saat membuat slide presentasi atau video ajar adalah...',
+        options: [
+          'Memasukkan seluruh paragraf buku teks ke dalam satu slide agar lengkap',
+          'Memadukan visual yang relevan dengan narasi singkat (koherensi & sinyal visual) guna menghindari beban kognitif berlebih',
+          'Menggunakan animasi berpindah-pindah pada setiap kata agar layar selalu bergerak',
+          'Memakai minimal lima jenis huruf (font) berbeda dalam satu halaman',
+        ],
+        correctIndex: 1,
+        explanation: 'Prinsip Coherence dan Signaling dalam teori Cognitive Load menekankan penyajian visual dan teks yang ringkas, fokus pada poin inti, serta bebas elemen dekoratif yang mengganggu.',
+      },
+      {
+        id: 9,
+        topic: 'Pembelajaran Berdiferensiasi Digital',
+        question: 'Bagaimana teknologi digital mendukung penerapan pembelajaran berdiferensiasi di kelas yang memiliki keragaman kesiapan belajar siswa?',
+        options: [
+          'Menyediakan ragam format konten (video, infografis, artikel audio) dan pilihan produk tugas sesuai profil belajar murid',
+          'Memberikan tingkat kesulitan soal yang seragam tanpa opsi pendampingan',
+          'Mengelompokkan siswa berdasarkan merek gawai yang mereka miliki',
+          'Mewajibkan semua siswa menyelesaikan modul pada menit yang sama persis',
+        ],
+        correctIndex: 0,
+        explanation: 'Teknologi memudahkan guru menyediakan diferensiasi konten (multimodal), proses (jalur belajar mandiri), dan produk (poster digital, video, esai, atau presentasi).',
+      },
+      {
+        id: 10,
+        topic: 'Keamanan Digital & Perlindungan Data Siswa',
+        question: 'Tindakan yang paling tepat terkait perlindungan data pribadi siswa saat guru mendokumentasikan kegiatan kelas digital adalah...',
+        options: [
+          'Mengunggah daftar nilai lengkap beserta NIK dan nomor telepon siswa ke media sosial publik',
+          'Menjaga kerahasiaan data sensitif siswa, menggunakan akun belajar resmi institusi, serta meminta izin sebelum memublikasikan foto/karya siswa secara terbuka',
+          'Membagikan tautan kelas beserta password akun siswa di grup umum',
+          'Menyimpan seluruh kata sandi akun siswa di papan pengumuman sekolah',
+        ],
+        correctIndex: 1,
+        explanation: 'Literasi keamanan digital mencakup perlindungan privasi dan data pribadi peserta didik (seperti NIK, alamat, nilai individual, dan persetujuan publikasi gambar).',
+      },
+      {
+        id: 11,
+        topic: 'Flipped Classroom (Kelas Terbalik)',
+        question: 'Konsep utama model pembelajaran Flipped Classroom berbasis digital adalah...',
+        options: [
+          'Siswa mempelajari materi pengantar (video/bahan bacaan digital) sebelum kelas, sehingga waktu tatap muka difokuskan pada diskusi, praktik, dan pemecahan masalah',
+          'Guru hanya memberikan video pembelajaran tanpa pernah berinteraksi dengan siswa',
+          'Siswa mengajar menggantikan guru sepanjang semester',
+          'Ujian akhir dilaksanakan sebelum materi diajarkan',
+        ],
+        correctIndex: 0,
+        explanation: 'Flipped Classroom membalik alur tradisional: transfer pengetahuan dasar dilakukan secara mandiri lewat media digital, sementara jam tatap muka dimaksimalkan untuk aktivitas berpikir tingkat tinggi (HOTS).',
+      },
+      {
+        id: 12,
+        topic: 'Ekosistem Platform Pendidikan & Akun Belajar',
+        question: 'Pemanfaatan akun pendidikan terintegrasi (seperti akun belajar.id dan Ruang GTK / Platform Merdeka Mengajar) memberikan keuntungan bagi guru berupa...',
+        options: [
+          'Akses penyimpanan awan (cloud), perangkat kolaborasi dokumen, serta referensi perangkat ajar dan pelatihan mandiri terkurasi',
+          'Layanan hiburan film berbayar tanpa batas',
+          'Otomatisasi kenaikan pangkat tanpa bukti kinerja',
+          'Penggantian jaringan internet sekolah secara fisik',
+        ],
+        correctIndex: 0,
+        explanation: 'Akun belajar terintegrasi menyediakan ekosistem kolaborasi aman (Drive, Docs, Classroom, Meet) sekaligus akses ke sumber pengembangan profesional guru.',
+      },
+      {
+        id: 13,
+        topic: 'Gamifikasi Pembelajaran',
+        question: 'Penerapan gamifikasi (gamification) dalam pembelajaran digital berbeda dengan sekadar bermain gim karena gamifikasi berfokus pada...',
+        options: [
+          'Penerapan elemen permainan seperti tantangan bertahap, lencana (badges), umpan balik langsung, dan narasi misi untuk memotivasi pencapaian tujuan belajar',
+          'Menghabiskan seluruh jam pelajaran untuk bermain gim hiburan tanpa kaitan dengan kompetensi dasar',
+          'Memberikan hukuman pengurangan nilai bagi siswa yang kalah dalam permainan',
+          'Mengganti seluruh ujian dengan turnamen gim daring',
+        ],
+        correctIndex: 0,
+        explanation: 'Gamifikasi mengadopsi mekanisme gim (level, poin, lencana, tantangan kolaboratif) ke dalam konteks non-gim (pembelajaran) untuk meningkatkan keterlibatan intrinsik siswa.',
+      },
+      {
+        id: 14,
+        topic: 'Literasi Digital & Evaluasi Informasi',
+        question: 'Keterampilan literasi digital kritis yang penting diajarkan guru kepada siswa saat mencari referensi di internet adalah...',
+        options: [
+          'Mempercayai tautan paling atas di mesin pencari sebagai kebenaran mutlak',
+          'Melakukan verifikasi silang sumber (lateral reading), memeriksa kredibilitas penulis/institusi, serta tanggal publikasi informasi',
+          'Menyalin artikel dari blog anonim tanpa mencantumkan sumber rujukan',
+          'Menghindari seluruh jurnal ilmiah daring karena terlalu panjang',
+        ],
+        correctIndex: 1,
+        explanation: 'Lateral reading (membaca menyamping untuk mengecek reputasi sumber) dan verifikasi fakta merupakan inti literasi informasi guna menangkal misinformasi/hoaks.',
+      },
+      {
+        id: 15,
+        topic: 'Refleksi & Keberlanjutan Digitalisasi',
+        question: 'Indikator keberhasilan implementasi digitalisasi pembelajaran di sekolah setelah guru mengikuti Bimtek adalah...',
+        options: [
+          'Banyaknya aplikasi berbayar yang dipasang di komputer sekolah meskipun jarang dipakai',
+          'Terjadinya peningkatan kualitas proses belajar, keterlibatan aktif murid, dan budaya berbagi praktik baik antar-guru secara berkelanjutan',
+          'Seluruh buku cetak di perpustakaan sekolah dimusnahkan',
+          'Guru tidak perlu lagi melakukan refleksi pembelajaran setelah mengajar',
+        ],
+        correctIndex: 1,
+        explanation: 'Keberhasilan digitalisasi diukur dari dampak pedagogisnya terhadap keaktifan dan pemahaman murid serta kolaborasi komunitas belajar guru di sekolah.',
+      },
+    ];
+
+    /**
+     * =========================================================================
+     * STATE MANAGEMENT & LOCALSTORAGE
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'bimtek_digitalisasi_state_v1';
+
+    let appState = {
+      profile: {
+        nama: '',
+        sekolah: '',
+        mapel: '',
+      },
+      preTest: null,  // { score, correctCount, total, answers: [idx...], completedAt }
+      postTest: null, // { score, correctCount, total, answers: [idx...], completedAt }
+    };
+
+    // Runtime quiz session state
+    let currentMode = null; // 'pre' | 'post'
+    let pendingMode = null; // mode waiting for password modal
+    let currentQuestionIdx = 0;
+    let userAnswers = new Array(QUESTIONS.length).fill(null);
+    let activeReviewMode = 'pre';
+
+    /**
+     * Initialize application on page load
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage();
+      renderDashboard();
+    });
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            profile: parsed.profile || { nama: '', sekolah: '', mapel: '' },
+            preTest: parsed.preTest || null,
+            postTest: parsed.postTest || null,
+          };
+        }
+      } catch (err) {
+        console.error('Gagal memuat data localStorage:', err);
+      }
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Gagal menyimpan ke localStorage:', err);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * NAVIGATION & TOAST NOTIFICATIONS
+     * =========================================================================
+     */
+    function navigateTo(viewName) {
+      const views = ['viewDashboard', 'viewQuiz', 'viewResults'];
+      views.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      const btnBackHome = document.getElementById('btnBackHome');
+
+      if (viewName === 'dashboard') {
+        document.getElementById('viewDashboard').classList.remove('hidden');
+        btnBackHome.classList.add('hidden');
+        renderDashboard();
+      } else if (viewName === 'quiz') {
+        document.getElementById('viewQuiz').classList.remove('hidden');
+        btnBackHome.classList.remove('hidden');
+      } else if (viewName === 'results') {
+        document.getElementById('viewResults').classList.remove('hidden');
+        btnBackHome.classList.remove('hidden');
+        renderResultsView();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-navy-900 text-white border-slate-700',
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    /**
+     * =========================================================================
+     * DASHBOARD & IDENTITY LOGIC
+     * =========================================================================
+     */
+    function handleSaveIdentity(event) {
+      event.preventDefault();
+      const nama = document.getElementById('inputNama').value.trim();
+      const sekolah = document.getElementById('inputSekolah').value.trim();
+      const mapel = document.getElementById('inputMapel').value.trim();
+
+      if (!nama || !sekolah || !mapel) {
+        showToast('Harap lengkapi Nama, Asal Sekolah, dan Guru Mapel.', 'error');
+        return;
+      }
+
+      appState.profile = { nama, sekolah, mapel };
+      saveStateToStorage();
+      renderDashboard();
+      showToast('Identitas peserta berhasil disimpan.', 'success');
+    }
+
+    function isProfileComplete() {
+      const { nama, sekolah, mapel } = appState.profile;
+      return Boolean(nama && sekolah && mapel);
+    }
+
+    function renderDashboard() {
+      // Populate form inputs
+      document.getElementById('inputNama').value = appState.profile.nama || '';
+      document.getElementById('inputSekolah').value = appState.profile.sekolah || '';
+      document.getElementById('inputMapel').value = appState.profile.mapel || '';
+
+      const savedBadge = document.getElementById('profileSavedBadge');
+      if (isProfileComplete()) {
+        savedBadge.classList.remove('hidden');
+      } else {
+        savedBadge.classList.add('hidden');
+      }
+
+      // Update Pre-Test Card Status
+      const statusPreBadge = document.getElementById('statusPreBadge');
+      const preScoreMini = document.getElementById('preScoreMini');
+      const btnPreLabel = document.getElementById('btnPreLabel');
+
+      if (appState.preTest) {
+        statusPreBadge.textContent = 'Selesai';
+        statusPreBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        preScoreMini.innerHTML = `Skor: <strong class="text-blue-700 text-sm">${appState.preTest.score}</strong> <span class="text-slate-400">(${appState.preTest.correctCount}/${appState.preTest.total} benar)</span>`;
+        btnPreLabel.textContent = 'Ulangi Pre-Test';
+      } else {
+        statusPreBadge.textContent = 'Belum Dikerjakan';
+        statusPreBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+        preScoreMini.innerHTML = 'Skor: <strong class="text-slate-800">-</strong>';
+        btnPreLabel.textContent = 'Mulai Pre-Test';
+      }
+
+      // Update Post-Test Card Status
+      const statusPostBadge = document.getElementById('statusPostBadge');
+      const postScoreMini = document.getElementById('postScoreMini');
+      const btnPostLabel = document.getElementById('btnPostLabel');
+
+      if (appState.postTest) {
+        statusPostBadge.textContent = 'Selesai';
+        statusPostBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        postScoreMini.innerHTML = `Skor: <strong class="text-amber-700 text-sm">${appState.postTest.score}</strong> <span class="text-slate-400">(${appState.postTest.correctCount}/${appState.postTest.total} benar)</span>`;
+        btnPostLabel.textContent = 'Ulangi Post-Test';
+      } else {
+        statusPostBadge.textContent = 'Belum Dikerjakan';
+        statusPostBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+        postScoreMini.innerHTML = 'Skor: <strong class="text-slate-800">-</strong>';
+        btnPostLabel.textContent = 'Mulai Post-Test';
+      }
+
+      // Render Comparison Section if at least one test is done
+      const resultSection = document.getElementById('dashboardResultSection');
+      if (appState.preTest || appState.postTest) {
+        resultSection.classList.remove('hidden');
+        updateComparisonWidgets('comp', 'bar');
+      } else {
+        resultSection.classList.add('hidden');
+      }
+    }
+
+    function updateComparisonWidgets(prefix, barPrefix = null) {
+      const pre = appState.preTest;
+      const post = appState.postTest;
+
+      const elPreScore = document.getElementById(`${prefix}PreScore`);
+      const elPreDetail = document.getElementById(`${prefix}PreDetail`);
+      const elPostScore = document.getElementById(`${prefix}PostScore`);
+      const elPostDetail = document.getElementById(`${prefix}PostDetail`);
+      const elDeltaScore = document.getElementById(`${prefix}DeltaScore`);
+      const elDeltaDetail = document.getElementById(`${prefix}DeltaDetail`);
+
+      if (pre) {
+        elPreScore.textContent = pre.score;
+        elPreDetail.textContent = `Benar ${pre.correctCount} dari ${pre.total} soal`;
+      } else {
+        elPreScore.textContent = '-';
+        elPreDetail.textContent = 'Belum dikerjakan';
+      }
+
+      if (post) {
+        elPostScore.textContent = post.score;
+        elPostDetail.textContent = `Benar ${post.correctCount} dari ${post.total} soal`;
+      } else {
+        elPostScore.textContent = '-';
+        elPostDetail.textContent = 'Belum dikerjakan';
+      }
+
+      if (pre && post) {
+        const diff = Number((post.score - pre.score).toFixed(1));
+        const sign = diff > 0 ? '+' : '';
+        elDeltaScore.textContent = `${sign}${diff} poin`;
+
+        if (diff > 0) {
+          elDeltaScore.className = 'text-3xl sm:text-4xl font-extrabold mt-1 text-emerald-400';
+          elDeltaDetail.textContent = 'Meningkat setelah mengikuti Bimtek';
+        } else if (diff === 0) {
+          elDeltaScore.className = 'text-3xl sm:text-4xl font-extrabold mt-1 text-amber-300';
+          elDeltaDetail.textContent = 'Skor stabil (sama dengan Pre-Test)';
+        } else {
+          elDeltaScore.className = 'text-3xl sm:text-4xl font-extrabold mt-1 text-rose-400';
+          elDeltaDetail.textContent = 'Skor lebih rendah dari Pre-Test';
+        }
+      } else {
+        elDeltaScore.textContent = '-';
+        elDeltaScore.className = 'text-3xl sm:text-4xl font-extrabold mt-1 text-white';
+        elDeltaDetail.textContent = 'Selesaikan Pre-Test & Post-Test untuk selisih';
+      }
+
+      if (barPrefix) {
+        const prePct = pre ? pre.score : 0;
+        const postPct = post ? post.score : 0;
+        document.getElementById(`${barPrefix}PreText`).textContent = `${prePct} / 100`;
+        document.getElementById(`${barPrefix}PreFill`).style.width = `${prePct}%`;
+        document.getElementById(`${barPrefix}PostText`).textContent = `${postPct} / 100`;
+        document.getElementById(`${barPrefix}PostFill`).style.width = `${postPct}%`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * PASSWORD MODAL & QUIZ START
+     * =========================================================================
+     */
+    function openPasswordModal(mode) {
+      // Auto-save current form values if user typed them without clicking Simpan
+      const nama = document.getElementById('inputNama').value.trim();
+      const sekolah = document.getElementById('inputSekolah').value.trim();
+      const mapel = document.getElementById('inputMapel').value.trim();
+
+      if (nama && sekolah && mapel) {
+        appState.profile = { nama, sekolah, mapel };
+        saveStateToStorage();
+      }
+
+      if (!isProfileComplete()) {
+        showToast('Isi Nama, Asal Sekolah, dan Guru Mapel terlebih dahulu!', 'error');
+        document.getElementById('inputNama').focus();
+        return;
+      }
+
+      pendingMode = mode;
+      const modal = document.getElementById('passwordModal');
+      const badge = document.getElementById('modalTestBadge');
+      const title = document.getElementById('modalTestTitle');
+      const input = document.getElementById('inputPassword');
+      const err = document.getElementById('passwordErrorMsg');
+
+      if (mode === 'pre') {
+        badge.textContent = 'SESI PRE-TEST';
+        badge.className = 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 mb-1';
+        title.textContent = 'Masukkan Password Pre-Test';
+      } else {
+        badge.textContent = 'SESI POST-TEST';
+        badge.className = 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 mb-1';
+        title.textContent = 'Masukkan Password Post-Test';
+      }
+
+      input.value = '';
+      input.type = 'password';
+      err.classList.add('hidden');
+      modal.classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closePasswordModal() {
+      document.getElementById('passwordModal').classList.add('hidden');
+      pendingMode = null;
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('inputPassword');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function verifyPasswordAndStart(event) {
+      event.preventDefault();
+      const entered = document.getElementById('inputPassword').value.trim();
+      const expected = ACCESS_PASSWORDS[pendingMode];
+
+      if (entered !== expected) {
+        const err = document.getElementById('passwordErrorMsg');
+        err.textContent = `Password ${pendingMode === 'pre' ? 'Pre-Test' : 'Post-Test'} tidak sesuai. Periksa kembali huruf kapital/angka.`;
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const modeToStart = pendingMode;
+      closePasswordModal();
+      startQuizSession(modeToStart);
+    }
+
+    /**
+     * =========================================================================
+     * QUIZ ENGINE (NO TIMER LOCK, FULL NAVIGATION)
+     * =========================================================================
+     */
+    function startQuizSession(mode) {
+      currentMode = mode;
+      currentQuestionIdx = 0;
+      userAnswers = new Array(QUESTIONS.length).fill(null);
+
+      const badge = document.getElementById('quizModeBadge');
+      if (mode === 'pre') {
+        badge.textContent = 'PRE-TEST';
+        badge.className = 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-100 text-blue-800';
+      } else {
+        badge.textContent = 'POST-TEST';
+        badge.className = 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-800';
+      }
+
+      document.getElementById('quizParticipantInfo').textContent =
+        `${appState.profile.nama} • ${appState.profile.sekolah} (${appState.profile.mapel})`;
+
+      renderCurrentQuestion();
+      renderQuestionGrid();
+      updateAnsweredCounter();
+      navigateTo('quiz');
+      showToast(`Sesi ${mode === 'pre' ? 'Pre-Test' : 'Post-Test'} dimulai. Selamat mengerjakan!`, 'info');
+    }
+
+    function renderCurrentQuestion() {
+      const q = QUESTIONS[currentQuestionIdx];
+      document.getElementById('questionNumberLabel').textContent = `Soal Nomor ${currentQuestionIdx + 1} dari ${QUESTIONS.length}`;
+      document.getElementById('questionTopicLabel').textContent = q.topic;
+      document.getElementById('questionText').textContent = q.question;
+
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+
+      const letters = ['A', 'B', 'C', 'D'];
+
+      q.options.forEach((optText, idx) => {
+        const isSelected = userAnswers[currentQuestionIdx] === idx;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectOption(idx);
+        btn.className = isSelected
+          ? 'w-full text-left p-4 rounded-xl border-2 border-blue-600 bg-blue-50/70 flex items-start gap-3.5 transition shadow-xs'
+          : 'w-full text-left p-4 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-slate-50 flex items-start gap-3.5 transition';
+
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
+            isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'
+          }">${letters[idx]}</span>
+          <span class="text-sm sm:text-base ${isSelected ? 'font-semibold text-navy-900' : 'text-slate-700'} leading-snug">${optText}</span>
+        `;
+
+        optionsContainer.appendChild(btn);
+      });
+
+      // Update Prev/Next button states
+      document.getElementById('btnPrevQuestion').disabled = currentQuestionIdx === 0;
+      const btnNext = document.getElementById('btnNextQuestion');
+      if (currentQuestionIdx === QUESTIONS.length - 1) {
+        btnNext.innerHTML = `Selesai & Kirim <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+        btnNext.onclick = openSubmitModal;
+        btnNext.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm';
+      } else {
+        btnNext.innerHTML = `Selanjutnya <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>`;
+        btnNext.onclick = nextQuestion;
+        btnNext.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-navy-800 hover:bg-navy-900 text-white transition shadow-sm';
+      }
+    }
+
+    function selectOption(optionIdx) {
+      userAnswers[currentQuestionIdx] = optionIdx;
+      renderCurrentQuestion();
+      renderQuestionGrid();
+      updateAnsweredCounter();
+    }
+
+    function prevQuestion() {
+      if (currentQuestionIdx > 0) {
+        currentQuestionIdx--;
+        renderCurrentQuestion();
+        renderQuestionGrid();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentQuestionIdx < QUESTIONS.length - 1) {
+        currentQuestionIdx++;
+        renderCurrentQuestion();
+        renderQuestionGrid();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      currentQuestionIdx = idx;
+      renderCurrentQuestion();
+      renderQuestionGrid();
+    }
+
+    function renderQuestionGrid() {
+      const grid = document.getElementById('questionGrid');
+      grid.innerHTML = '';
+
+      QUESTIONS.forEach((_, idx) => {
+        const isAnswered = userAnswers[idx] !== null;
+        const isCurrent = idx === currentQuestionIdx;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = idx + 1;
+        btn.onclick = () => jumpToQuestion(idx);
+
+        let classes = 'h-10 rounded-xl text-xs font-bold transition flex items-center justify-center ';
+        if (isAnswered) {
+          classes += 'bg-blue-600 text-white hover:bg-blue-700 ';
+        } else {
+          classes += 'bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 ';
+        }
+
+        if (isCurrent) {
+          classes += 'ring-2 ring-amber-500 ring-offset-1 ';
+        }
+
+        btn.className = classes;
+        grid.appendChild(btn);
+      });
+    }
+
+    function updateAnsweredCounter() {
+      const count = userAnswers.filter((a) => a !== null).length;
+      document.getElementById('quizProgressCount').textContent = `${count} / ${QUESTIONS.length} Soal`;
+    }
+
+    /**
+     * =========================================================================
+     * SUBMIT QUIZ & CALCULATE RESULTS
+     * =========================================================================
+     */
+    function openSubmitModal() {
+      const unansweredCount = userAnswers.filter((a) => a === null).length;
+      const modalText = document.getElementById('submitModalText');
+
+      if (unansweredCount > 0) {
+        modalText.innerHTML = `Masih terdapat <strong class="text-rose-600">${unansweredCount} soal yang belum dijawab</strong>. Soal yang kosong akan dihitung salah. Yakin ingin mengumpulkan jawaban sekarang?`;
+      } else {
+        modalText.textContent = 'Seluruh 15 soal sudah terjawab. Apakah Anda yakin ingin mengumpulkan jawaban dan melihat hasil evaluasi?';
+      }
+
+      document.getElementById('submitModal').classList.remove('hidden');
+    }
+
+    function closeSubmitModal() {
+      document.getElementById('submitModal').classList.add('hidden');
+    }
+
+    function confirmSubmitQuiz() {
+      closeSubmitModal();
+
+      let correctCount = 0;
+      QUESTIONS.forEach((q, idx) => {
+        if (userAnswers[idx] === q.correctIndex) {
+          correctCount++;
+        }
+      });
+
+      // Scale 0 - 100 rounded to 1 decimal if needed
+      const rawScore = (correctCount / QUESTIONS.length) * 100;
+      const score = Number.isInteger(rawScore) ? rawScore : Number(rawScore.toFixed(1));
+
+      const resultPayload = {
+        score,
+        correctCount,
+        total: QUESTIONS.length,
+        answers: [...userAnswers],
+        completedAt: new Date().toLocaleString('id-ID', {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }),
+      };
+
+      if (currentMode === 'pre') {
+        appState.preTest = resultPayload;
+        activeReviewMode = 'pre';
+      } else {
+        appState.postTest = resultPayload;
+        activeReviewMode = 'post';
+      }
+
+      saveStateToStorage();
+      navigateTo('results');
+      showToast(`Hasil ${currentMode === 'pre' ? 'Pre-Test' : 'Post-Test'} berhasil disimpan!`, 'success');
+    }
+
+    /**
+     * =========================================================================
+     * RESULTS VIEW & ANSWER EXPLANATIONS
+     * =========================================================================
+     */
+    function viewReviewFromDashboard() {
+      if (appState.postTest) {
+        activeReviewMode = 'post';
+      } else if (appState.preTest) {
+        activeReviewMode = 'pre';
+      }
+      navigateTo('results');
+    }
+
+    function renderResultsView() {
+      const { nama, sekolah, mapel } = appState.profile;
+      document.getElementById('resultParticipantMeta').textContent = `${nama} • ${sekolah} • Mapel: ${mapel}`;
+
+      updateComparisonWidgets('res', null);
+
+      // Configure review switcher tabs
+      const tabPre = document.getElementById('tabReviewPre');
+      const tabPost = document.getElementById('tabReviewPost');
+
+      tabPre.disabled = !appState.preTest;
+      tabPost.disabled = !appState.postTest;
+
+      tabPre.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+        activeReviewMode === 'pre'
+          ? 'bg-white text-blue-700 shadow-xs'
+          : 'text-slate-600 hover:text-slate-900 disabled:opacity-40'
+      }`;
+
+      tabPost.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+        activeReviewMode === 'post'
+          ? 'bg-white text-amber-800 shadow-xs'
+          : 'text-slate-600 hover:text-slate-900 disabled:opacity-40'
+      }`;
+
+      renderAnswerReviewList();
+    }
+
+    function switchReviewTab(mode) {
+      if (mode === 'pre' && !appState.preTest) return;
+      if (mode === 'post' && !appState.postTest) return;
+      activeReviewMode = mode;
+      renderResultsView();
+    }
+
+    function renderAnswerReviewList() {
+      const container = document.getElementById('reviewListContainer');
+      container.innerHTML = '';
+
+      const record = activeReviewMode === 'pre' ? appState.preTest : appState.postTest;
+      if (!record) {
+        container.innerHTML = `<p class="text-sm text-slate-500">Belum ada data jawaban untuk sesi ini.</p>`;
+        return;
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+
+      QUESTIONS.forEach((q, idx) => {
+        const chosenIdx = record.answers[idx];
+        const isCorrect = chosenIdx === q.correctIndex;
+
+        const card = document.createElement('div');
+        card.className = `p-4 sm:p-5 rounded-2xl border ${
+          isCorrect ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30'
+        } space-y-3`;
+
+        const statusPill = isCorrect
+          ? `<span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">✓ Benar</span>`
+          : `<span class="inline-flex items-center gap-1 text-xs font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full">✕ Kurang Tepat</span>`;
+
+        const chosenText =
+          chosenIdx !== null && chosenIdx !== undefined
+            ? `${letters[chosenIdx]}. ${q.options[chosenIdx]}`
+            : 'Tidak dijawab';
+
+        const correctText = `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`;
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-500">Nomor ${idx + 1} • ${q.topic}</span>
+            ${statusPill}
+          </div>
+          <p class="text-sm sm:text-base font-semibold text-slate-900 leading-snug">${q.question}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl border ${
+              isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'
+            }">
+              <div class="text-[11px] font-bold uppercase opacity-75 mb-0.5">Jawaban Anda:</div>
+              <div class="font-medium">${chosenText}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-slate-200 text-slate-800">
+              <div class="text-[11px] font-bold uppercase text-emerald-700 mb-0.5">Kunci Jawaban:</div>
+              <div class="font-semibold">${correctText}</div>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-100/90 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <strong class="text-navy-900">Pembahasan:</strong> ${q.explanation}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * EXPORT (CLIPBOARD & CSV) & RESET DATA
+     * =========================================================================
+     */
+    function copyResultToClipboard() {
+      const { nama, sekolah, mapel } = appState.profile;
+      const preText = appState.preTest
+        ? `${appState.preTest.score} (${appState.preTest.correctCount}/${appState.preTest.total} benar)`
+        : 'Belum dikerjakan';
+      const postText = appState.postTest
+        ? `${appState.postTest.score} (${appState.postTest.correctCount}/${appState.postTest.total} benar)`
+        : 'Belum dikerjakan';
+
+      let deltaText = '-';
+      if (appState.preTest && appState.postTest) {
+        const diff = Number((appState.postTest.score - appState.preTest.score).toFixed(1));
+        deltaText = `${diff > 0 ? '+' : ''}${diff} poin`;
+      }
+
+      const summary = [
+        '*HASIL EVALUASI BIMTEK DIGITALISASI PEMBELAJARAN*',
+        `Nama Peserta : ${nama || '-'}`,
+        `Asal Sekolah : ${sekolah || '-'}`,
+        `Guru Mapel   : ${mapel || '-'}`,
+        `----------------------------------------`,
+        `Skor Pre-Test  : ${preText}`,
+        `Skor Post-Test : ${postText}`,
+        `Selisih/Gain   : ${deltaText}`,
+        `Waktu Unduh    : ${new Date().toLocaleString('id-ID')}`,
+      ].join('\n');
+
+      // Use textarea + document.execCommand('copy') for reliable iframe clipboard support
+      const textarea = document.createElement('textarea');
+      textarea.value = summary;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('Rekap hasil berhasil disalin ke clipboard!', 'success');
+      } catch (err) {
+        showToast('Gagal menyalin teks otomatis.', 'error');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    function downloadCSV() {
+      const { nama, sekolah, mapel } = appState.profile;
+      const preScore = appState.preTest ? appState.preTest.score : '';
+      const preCorrect = appState.preTest ? appState.preTest.correctCount : '';
+      const postScore = appState.postTest ? appState.postTest.score : '';
+      const postCorrect = appState.postTest ? appState.postTest.correctCount : '';
+      const delta =
+        appState.preTest && appState.postTest
+          ? Number((appState.postTest.score - appState.preTest.score).toFixed(1))
+          : '';
+
+      const escapeCSV = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+      const headers = [
+        'Nama Peserta',
+        'Asal Sekolah',
+        'Guru Mapel',
+        'Skor Pre-Test',
+        'Benar Pre-Test (dari 15)',
+        'Skor Post-Test',
+        'Benar Post-Test (dari 15)',
+        'Selisih Skor (Gain)',
+        'Waktu Rekap',
+      ];
+
+      const row = [
+        nama,
+        sekolah,
+        mapel,
+        preScore,
+        preCorrect,
+        postScore,
+        postCorrect,
+        delta,
+        new Date().toLocaleString('id-ID'),
+      ];
+
+      const csvContent = '\uFEFF' + headers.map(escapeCSV).join(',') + '\n' + row.map(escapeCSV).join(',');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      const safeName = (nama || 'Peserta').replace(/[^a-zA-Z0-9_-]/g, '_');
+      link.href = url;
+      link.download = `Hasil_Bimtek_Digitalisasi_${safeName}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('File CSV hasil evaluasi berhasil diunduh.', 'success');
+    }
+
+    function openResetModal() {
+      document.getElementById('resetModal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.add('hidden');
+    }
+
+    function confirmResetAllData() {
+      closeResetModal();
+      localStorage.removeItem(STORAGE_KEY);
+      appState = {
+        profile: { nama: '', sekolah: '', mapel: '' },
+        preTest: null,
+        postTest: null,
+      };
+      renderDashboard();
+      showToast('Data peserta dan riwayat skor berhasil direset.', 'info');
+    }
+  </script>
+</body>
+</html>
